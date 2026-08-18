@@ -15298,7 +15298,11 @@ const guessGrid = document.querySelector("[data-guess-grid]")
 const levelDisplay = document.querySelector("[data-level]")
 const difficultyDisplay = document.querySelector("[data-difficulty]")
 const attemptsDisplay = document.querySelector("[data-attempts]")
+const timeDisplay = document.querySelector("[data-time]")
+const totalGuessesDisplay = document.querySelector("[data-total-guesses]")
 const nextLevelButton = document.querySelector("[data-next-level]")
+const hintButton = document.querySelector("[data-hint]")
+const restartButton = document.querySelector("[data-restart]")
 const TOTAL_LEVELS = 3
 const MAX_ATTEMPTS = 6
 const difficultyNames = ["简单", "中等", "稍难"]
@@ -15308,17 +15312,65 @@ function getRandomWord(words) {
   return words[Math.floor(Math.random() * words.length)]
 }
 
-const selectedLevelWords = levelWordPools.map(words => getRandomWord(words))
+let selectedLevelWords = levelWordPools.map(words => getRandomWord(words))
 let currentLevel = 1
 let attemptsRemaining = MAX_ATTEMPTS
+let hintUsed = false
+let startTime = Date.now()
+let timerId
+let totalGuesses = 0
 let targetWord = selectedLevelWords[currentLevel - 1]
 function updateGameStatus() {
   levelDisplay.textContent = currentLevel + " / " + TOTAL_LEVELS
   difficultyDisplay.textContent = difficultyNames[currentLevel - 1]
   attemptsDisplay.textContent = attemptsRemaining
+  totalGuessesDisplay.textContent = totalGuesses
+  hintButton.disabled = hintUsed || attemptsRemaining > 3
+}
+function updateTimer() {
+  const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000)
+  const minutes = Math.floor(elapsedSeconds / 60)
+  const seconds = elapsedSeconds % 60
+
+  const formattedMinutes = String(minutes).padStart(2, "0")
+  const formattedSeconds = String(seconds).padStart(2, "0")
+
+  timeDisplay.textContent = formattedMinutes + ":" + formattedSeconds
 }
 
+function startTimer() {
+  clearInterval(timerId)
+  startTime = Date.now()
+  updateTimer()
+  timerId = setInterval(updateTimer, 1000)
+}
+function showHint() {
+  const guessedLetters = new Set()
+
+  guessGrid.querySelectorAll("[data-letter]").forEach(tile => {
+    guessedLetters.add(tile.dataset.letter)
+  })
+
+  const availableLetters = [...new Set(targetWord)].filter(letter => {
+    return !guessedLetters.has(letter)
+  })
+
+  let hintLetter = targetWord[0]
+
+  if (availableLetters.length > 0) {
+    const randomIndex = Math.floor(Math.random() * availableLetters.length)
+    hintLetter = availableLetters[randomIndex]
+  }
+
+  showAlert("提示：单词中包含字母 " + hintLetter.toUpperCase(), 3000)
+  hintUsed = true
+  updateGameStatus()
+}
+
+hintButton.addEventListener("click", showHint)
+
 updateGameStatus()
+startTimer()
 startInteraction()
 
 function startInteraction() {
@@ -15475,11 +15527,14 @@ function shakeTiles(tiles) {
 }
 
 function checkWinLose(guess, tiles) {
+  totalGuesses++
+  updateGameStatus()
   if (guess === targetWord) {
   danceTiles(tiles)
   stopInteraction()
 
   if (currentLevel === TOTAL_LEVELS) {
+    clearInterval(timerId)
     showAlert("恭喜你通过全部三关！", null)
   } else {
     showAlert("You Win", 5000)
@@ -15494,6 +15549,7 @@ function checkWinLose(guess, tiles) {
 
   const remainingTiles = guessGrid.querySelectorAll(":not([data-letter])")
   if (remainingTiles.length === 0) {
+    clearInterval(timerId)
     showAlert(targetWord.toUpperCase(), null)
     stopInteraction()
   }
@@ -15514,11 +15570,32 @@ function resetBoard() {
     key.classList.remove("correct", "wrong-location", "wrong")
   })
 }
+function restartGame() {
+  stopInteraction()
+
+  currentLevel = 1
+  attemptsRemaining = MAX_ATTEMPTS
+  hintUsed = false
+  totalGuesses = 0
+  selectedLevelWords = levelWordPools.map(words => getRandomWord(words))
+  targetWord = selectedLevelWords[0]
+  nextLevelButton.hidden = true
+
+  alertContainer.innerHTML = ""
+  resetBoard()
+  updateGameStatus()
+  startTimer()
+  showAlert("新的挑战已开始", 1500)
+  startInteraction()
+}
+
+restartButton.addEventListener("click", restartGame)
 function goToNextLevel() {
   if (currentLevel >= TOTAL_LEVELS) return
 
   currentLevel++
   attemptsRemaining = MAX_ATTEMPTS
+  hintUsed = false
   targetWord = selectedLevelWords[currentLevel - 1]
   nextLevelButton.hidden = true
 
