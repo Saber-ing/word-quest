@@ -15302,10 +15302,16 @@ const nextLevelButton = document.querySelector("[data-next-level]")
 const TOTAL_LEVELS = 3
 const MAX_ATTEMPTS = 6
 const difficultyNames = ["简单", "中等", "稍难"]
-const demoLevelWords = ["house", "crane", "fjord"]
+const levelWordPools = [wordLevels.easy, wordLevels.medium, wordLevels.hard]
+
+function getRandomWord(words) {
+  return words[Math.floor(Math.random() * words.length)]
+}
+
+const selectedLevelWords = levelWordPools.map(words => getRandomWord(words))
 let currentLevel = 1
 let attemptsRemaining = MAX_ATTEMPTS
-let targetWord = demoLevelWords[currentLevel - 1]
+let targetWord = selectedLevelWords[currentLevel - 1]
 function updateGameStatus() {
   levelDisplay.textContent = currentLevel + " / " + TOTAL_LEVELS
   difficultyDisplay.textContent = difficultyNames[currentLevel - 1]
@@ -15513,7 +15519,7 @@ function goToNextLevel() {
 
   currentLevel++
   attemptsRemaining = MAX_ATTEMPTS
-  targetWord = demoLevelWords[currentLevel - 1]
+  targetWord = selectedLevelWords[currentLevel - 1]
   nextLevelButton.hidden = true
 
   resetBoard()
