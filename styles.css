@@ -10,7 +10,7 @@ body {
   min-height: 100vh;
   margin: 0;
   padding: 1em;
-  font-size: clamp(.5rem, 2.5vmin, 1.5rem);
+  font-size: clamp(.5rem, 2vmin, 1.2rem);
 }
 
 .keyboard {
@@ -205,4 +205,24 @@ body {
 
 .alert.hide {
   opacity: 0;
+}
+
+.game-header {
+  color: white;
+  text-align: center;
+}
+.game-header h1 {
+  margin: 0;
+}
+
+.game-header p {
+  margin: .25em 0 .5em;
+}
+
+.game-status {
+  display: flex;
+  justify-content: center;
+  gap: 1.5em;
+  color: white;
+  margin-bottom: .5em;
 }
