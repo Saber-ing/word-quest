@@ -15295,11 +15295,24 @@ const DANCE_ANIMATION_DURATION = 500
 const keyboard = document.querySelector("[data-keyboard]")
 const alertContainer = document.querySelector("[data-alert-container]")
 const guessGrid = document.querySelector("[data-guess-grid]")
-const offsetFromDate = new Date(2022, 0, 1)
-const msOffset = Date.now() - offsetFromDate
-const dayOffset = msOffset / 1000 / 60 / 60 / 24
-const targetWord = targetWords[Math.floor(dayOffset)]
+const levelDisplay = document.querySelector("[data-level]")
+const difficultyDisplay = document.querySelector("[data-difficulty]")
+const attemptsDisplay = document.querySelector("[data-attempts]")
+const nextLevelButton = document.querySelector("[data-next-level]")
+const TOTAL_LEVELS = 3
+const MAX_ATTEMPTS = 6
+const difficultyNames = ["简单", "中等", "稍难"]
+const demoLevelWords = ["house", "crane", "fjord"]
+let currentLevel = 1
+let attemptsRemaining = MAX_ATTEMPTS
+let targetWord = demoLevelWords[currentLevel - 1]
+function updateGameStatus() {
+  levelDisplay.textContent = currentLevel + " / " + TOTAL_LEVELS
+  difficultyDisplay.textContent = difficultyNames[currentLevel - 1]
+  attemptsDisplay.textContent = attemptsRemaining
+}
 
+updateGameStatus()
 startInteraction()
 
 function startInteraction() {
@@ -15457,11 +15470,21 @@ function shakeTiles(tiles) {
 
 function checkWinLose(guess, tiles) {
   if (guess === targetWord) {
+  danceTiles(tiles)
+  stopInteraction()
+
+  if (currentLevel === TOTAL_LEVELS) {
+    showAlert("恭喜你通过全部三关！", null)
+  } else {
     showAlert("You Win", 5000)
-    danceTiles(tiles)
-    stopInteraction()
-    return
+    nextLevelButton.hidden = false
   }
+
+  return
+}
+
+  attemptsRemaining--
+  updateGameStatus()
 
   const remainingTiles = guessGrid.querySelectorAll(":not([data-letter])")
   if (remainingTiles.length === 0) {
@@ -15469,6 +15492,37 @@ function checkWinLose(guess, tiles) {
     stopInteraction()
   }
 }
+function resetBoard() {
+  const tiles = guessGrid.querySelectorAll(".tile")
+
+  tiles.forEach(tile => {
+    tile.textContent = ""
+    delete tile.dataset.letter
+    delete tile.dataset.state
+    tile.classList.remove("flip", "shake", "dance")
+  })
+
+  const keys = keyboard.querySelectorAll(".key")
+
+  keys.forEach(key => {
+    key.classList.remove("correct", "wrong-location", "wrong")
+  })
+}
+function goToNextLevel() {
+  if (currentLevel >= TOTAL_LEVELS) return
+
+  currentLevel++
+  attemptsRemaining = MAX_ATTEMPTS
+  targetWord = demoLevelWords[currentLevel - 1]
+  nextLevelButton.hidden = true
+
+  resetBoard()
+  updateGameStatus()
+  startInteraction()
+}
+
+nextLevelButton.addEventListener("click", goToNextLevel)
+
 
 function danceTiles(tiles) {
   tiles.forEach((tile, index) => {

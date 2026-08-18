@@ -14,10 +14,13 @@
     <p>连续猜出三个五字母单词</p>
   </header>
     <section class="game-status">
-    <span>关卡：<strong>1 / 3</strong></span>
-    <span>难度：<strong>简单</strong></span>
-    <span>剩余次数：<strong>6</strong></span>
+    <span>关卡：<strong data-level>1 / 3</strong></span>
+    <span>难度：<strong data-difficulty>简单</strong></span>
+    <span>剩余次数：<strong data-attempts>6</strong></span>
   </section>
+    <div class="game-actions">
+    <button type="button" data-next-level hidden>进入下一关</button>
+  </div>
   <div class="alert-container" data-alert-container></div>
   <div data-guess-grid class="guess-grid">
     <div class="tile"></div>
