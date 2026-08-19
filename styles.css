@@ -307,3 +307,15 @@ color: var(--text);
 .keyboard {
   margin-top: .5em;
 }
+.alert-container {
+  top: 32vh;
+}
+
+.alert {
+  background: rgba(31, 32, 64, .96);
+  color: var(--text);
+  border: 1px solid rgba(167, 139, 250, .45);
+  border-radius: .6em;
+  box-shadow: 0 .5em 1.5em rgba(0, 0, 0, .35);
+  font-weight: bold;
+}
