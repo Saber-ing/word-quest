@@ -62,6 +62,8 @@ word-quest/
 ├── targetWords.json
 ├── wordLevels.js
 ├── generate_word_levels.py
+├── tests/
+│   └── delete-key-click.test.js
 ├── LICENSE
 └── README.md
 ```
