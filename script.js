@@ -15309,13 +15309,42 @@ const rulesCloseButton = document.querySelector("[data-rules-close]")
 const TOTAL_LEVELS = 3
 const MAX_ATTEMPTS = 6
 const difficultyNames = ["简单", "中等", "稍难"]
-const levelWordPools = [wordLevels.easy, wordLevels.medium, wordLevels.hard]
+let levelWordPools
+async function loadWordLevels() {
+  const response = await fetch("./wordLevels.json")
 
+  if (!response.ok) {
+    throw new Error("词库加载失败：" + response.status)
+  }
+
+  return response.json()
+}
 function getRandomWord(words) {
   return words[Math.floor(Math.random() * words.length)]
 }
+async function initializeGame() {
+  try {
+    const wordLevels = await loadWordLevels()
 
-let selectedLevelWords = levelWordPools.map(words => getRandomWord(words))
+    levelWordPools = [
+      wordLevels.easy,
+      wordLevels.medium,
+      wordLevels.hard
+    ]
+
+    selectedLevelWords = levelWordPools.map(words => getRandomWord(words))
+    targetWord = selectedLevelWords[currentLevel - 1]
+
+    updateGameStatus()
+    startTimer()
+    startInteraction()
+  } catch (error) {
+    console.error(error)
+    showAlert("词库加载失败，请使用 Live Server 打开游戏", null)
+  }
+}
+
+let selectedLevelWords
 let currentLevel = 1
 let attemptsRemaining = MAX_ATTEMPTS
 let hintUsed = false
@@ -15323,7 +15352,7 @@ let gameEnded = false
 let startTime = Date.now()
 let timerId
 let totalGuesses = 0
-let targetWord = selectedLevelWords[currentLevel - 1]
+let targetWord
 function updateGameStatus() {
   levelDisplay.textContent = currentLevel + " / " + TOTAL_LEVELS
   difficultyDisplay.textContent = difficultyNames[currentLevel - 1]
@@ -15380,9 +15409,7 @@ rulesCloseButton.addEventListener("click", () => {
   rulesDialog.close()
 })
 
-updateGameStatus()
-startTimer()
-startInteraction()
+initializeGame()
 
 function startInteraction() {
   document.addEventListener("click", handleMouseClick)
