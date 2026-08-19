@@ -15303,6 +15303,9 @@ const totalGuessesDisplay = document.querySelector("[data-total-guesses]")
 const nextLevelButton = document.querySelector("[data-next-level]")
 const hintButton = document.querySelector("[data-hint]")
 const restartButton = document.querySelector("[data-restart]")
+const rulesButton = document.querySelector("[data-rules]")
+const rulesDialog = document.querySelector("[data-rules-dialog]")
+const rulesCloseButton = document.querySelector("[data-rules-close]")
 const TOTAL_LEVELS = 3
 const MAX_ATTEMPTS = 6
 const difficultyNames = ["简单", "中等", "稍难"]
@@ -15369,6 +15372,13 @@ function showHint() {
 }
 
 hintButton.addEventListener("click", showHint)
+rulesButton.addEventListener("click", () => {
+  rulesDialog.showModal()
+})
+
+rulesCloseButton.addEventListener("click", () => {
+  rulesDialog.close()
+})
 
 updateGameStatus()
 startTimer()

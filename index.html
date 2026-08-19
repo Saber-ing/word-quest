@@ -22,10 +22,27 @@
     <span>总猜测：<strong data-total-guesses>0</strong></span>
   </section>
     <div class="game-actions">
+    <button type="button" data-rules>游戏规则</button>
     <button type="button" data-hint disabled>提示</button>
     <button type="button" data-restart>重新挑战</button>
     <button type="button" data-next-level hidden>进入下一关</button>
   </div>
+  <dialog class="rules-dialog" data-rules-dialog>
+  <h2>游戏规则</h2>
+
+  <ul>
+    <li>游戏共有三关，难度依次为简单、中等和稍难。</li>
+    <li>每关需要猜出一个五字母英文单词，最多猜6次。</li>
+    <li>绿色：字母正确，位置也正确。</li>
+    <li>黄色：答案中包含该字母，但位置不正确。</li>
+    <li>灰色：答案中不包含该字母。</li>
+    <li>重复字母采用存在判断：答案包含该字母时，位置错误的相同字母均显示黄色。</li>
+    <li>猜错3次后，可使用一次字母提示。</li>
+    <li>任意一关失败，本轮挑战结束。</li>
+  </ul>
+
+  <button type="button" data-rules-close>我知道了</button>
+</dialog>
   <div class="alert-container" data-alert-container></div>
   <div data-guess-grid class="guess-grid">
     <div class="tile"></div>
