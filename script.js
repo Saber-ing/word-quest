@@ -15310,6 +15310,49 @@ const TOTAL_LEVELS = 3
 const MAX_ATTEMPTS = 6
 const difficultyNames = ["简单", "中等", "稍难"]
 let levelWordPools
+async function fetchWordsFromApi() {
+  const letters = "abcdefghijklmnopqrstuvwxyz".split("")
+  const allWords = []
+
+  for (const letter of letters) {
+    const response = await fetch(
+      "https://api.datamuse.com/words?sp=" + letter + "????&md=f&max=1000"
+    )
+
+    if (!response.ok) {
+      throw new Error("词库加载失败：" + response.status)
+    }
+
+    const data = await response.json()
+
+    for (const item of data) {
+      if (item.word.length === 5 && item.word.match(/^[a-z]+$/)) {
+        const frequency = Number(item.tags[0].slice(2))
+        allWords.push({ word: item.word, frequency })
+      }
+    }
+  }
+
+  const uniqueWords = []
+  const seen = new Set()
+  for (const item of allWords) {
+    if (!seen.has(item.word)) {
+      seen.add(item.word)
+      uniqueWords.push(item)
+    }
+  }
+
+  uniqueWords.sort((a, b) => b.frequency - a.frequency)
+
+  const firstCut = Math.floor(uniqueWords.length / 3)
+  const secondCut = firstCut * 2
+
+  return {
+    easy: uniqueWords.slice(0, firstCut),
+    medium: uniqueWords.slice(firstCut, secondCut),
+    hard: uniqueWords.slice(secondCut)
+  }
+}
 async function loadWordLevels() {
   const response = await fetch("./wordLevels.json")
 
