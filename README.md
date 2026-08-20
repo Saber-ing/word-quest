@@ -18,10 +18,10 @@
 ## 项目特点
 
 - 三关难度递进
-- 2,315 个原版答案词
-- 简单 771 词、中等 771 词、稍难 773 词
+- 实时调用 Datamuse 公开 API，获取约 2.1 万个五字母单词
+- 简单 / 中等 / 稍难各约 7,100 词
 - 每次挑战随机抽取三个不同答案
-- 通过 Fetch API 请求本地 JSON 词库
+- 本地不保存任何词库文件，完全依赖 API
 - 游戏规则弹窗
 - 字母提示与重新挑战功能
 - 总用时和总猜测次数统计
@@ -30,32 +30,28 @@
 
 ## 难度划分
 
-答案词库以英文词频作为主要依据，同时参考：
+游戏启动时按字母 a-z 向 Datamuse 发送 26 个请求，获取约 2.5 万个五字母单词。
 
-- 罕见字母
-- 重复字母
-- 特殊拼写结构
-- 常规元音情况
+每个单词都带一个 `f:` 频率字段，频率越高代表越常见。前端拿到数据后：
 
-`generate_word_levels.py` 会读取 `targetWords.json`，生成三个难度词池并写入 `wordLevels.json`。
+- 过滤出真正的五字母纯字母词；
+- 去掉跨首字母的重复词；
+- 按频率从高到低排序；
+- 前三分之一归为简单、中间为中等、后三分之一为稍难。
 
-重新生成词库：
-
-```bash
-uv run --with wordfreq python generate_word_levels.py
-```
+因此简单关都是高频常用词，困难关则是低频生僻词，难度分级完全由 API 数据的实时词频决定。
 
 ## 数据加载流程
 
-游戏启动后，`script.js` 会通过 Fetch API 请求 `wordLevels.json`：
+游戏启动后，`script.js` 的 `fetchWordsFromApi()` 会调用 Datamuse 公开 API：
 
 ```text
 浏览器前端
-  ↓ GET /wordLevels.json
-Live Server（本地HTTP服务器）
-  ↓ 返回JSON响应
-response.json()
-  ↓ 转换成JavaScript对象
+  ↓ 26个 GET 请求（sp=a???? ~ sp=z????）
+api.datamuse.com（公开API）
+  ↓ 每个返回最多1000个词
+拼接、去重、按词频排序、分成三组
+  ↓
 游戏随机抽取三关答案并开始运行
 ```
 
@@ -80,13 +76,10 @@ word-quest/
 ├── index.html
 ├── styles.css
 ├── script.js
-├── targetWords.json
-├── wordLevels.json
-├── generate_word_levels.py
 ├── .gitignore
 ├── tests/
 │   ├── delete-key-click.test.js
-│   └── load-word-levels.test.js
+│   └── fetch-words-from-api.test.js
 ├── LICENSE
 └── README.md
 ```
@@ -96,8 +89,8 @@ word-quest/
 - HTML5
 - CSS3
 - JavaScript
-- Fetch API / JSON / HTTP
-- Python（仅用于词库预处理）
+- Fetch API / HTTP / JSON
+- Datamuse 公开 API
 - Git / GitHub
 
 ## 项目来源与许可
@@ -110,7 +103,7 @@ word-quest/
 
 - 三关挑战模式
 - 词库难度划分
-- 通过 Fetch API 加载JSON词库
+- 实时调用 Datamuse 公开 API 获取单词
 - 游戏规则弹窗
 - 字母提示
 - 重新挑战
