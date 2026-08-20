@@ -15353,21 +15353,14 @@ async function fetchWordsFromApi() {
     hard: uniqueWords.slice(secondCut)
   }
 }
-async function loadWordLevels() {
-  const response = await fetch("./wordLevels.json")
 
-  if (!response.ok) {
-    throw new Error("词库加载失败：" + response.status)
-  }
-
-  return response.json()
-}
 function getRandomWord(words) {
-  return words[Math.floor(Math.random() * words.length)]
+  const chosen = words[Math.floor(Math.random() * words.length)]
+  return chosen.word
 }
 async function initializeGame() {
   try {
-    const wordLevels = await loadWordLevels()
+    const wordLevels = await fetchWordsFromApi()
 
     levelWordPools = [
       wordLevels.easy,
